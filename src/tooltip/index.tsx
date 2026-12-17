@@ -27,6 +27,7 @@ import type { ReactElement, ReactNode, Ref } from 'react'
 
 import usePortalHost from '@/hooks/usePortalHost'
 import { cn } from '@/utils/cn'
+import { arrowProps } from '@/utils/floating'
 
 export interface TooltipProps {
   content: ReactNode
@@ -112,17 +113,13 @@ function Tooltip(props: TooltipProps) {
             className='z-50'
             {...getFloatingProps()}
           >
-            <FloatingArrow
-              ref={arrowRef}
-              context={context}
-              strokeWidth={1}
-              className='z-[51] fill-lake-surface [&>path:first-of-type]:stroke-lake-line'
-            />
+            <FloatingArrow ref={arrowRef} context={context} {...arrowProps('surface', 'z-[51]')} />
             <div
               className={cn(
-                'px-3 py-2 text-sm backdrop-blur-lake',
+                // opaque, so the arrow and the bubble are one colour
+                'px-3 py-2 text-sm',
                 'rounded-lake-control shadow-lake-overlay border',
-                'bg-lake-surface/95 text-lake-fg-muted border-lake-line',
+                'bg-lake-surface text-lake-fg-muted border-lake-line',
                 'transition-all duration-200',
                 noWrap && 'whitespace-nowrap',
                 `animate-in fade-in-50 motion-reduce:animate-none ${slideAnimation}`,

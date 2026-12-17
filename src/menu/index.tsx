@@ -22,6 +22,7 @@ import { cloneElement, isValidElement, useId, useRef, useState } from 'react'
 import type { HTMLProps, KeyboardEvent, MouseEvent, ReactElement, ReactNode, Ref } from 'react'
 import usePortalHost from '@/hooks/usePortalHost'
 import { cn } from '@/utils/cn'
+import { anchorOrigin, floatingPanelStyle } from '@/utils/floating'
 
 export interface MenuItemEntry {
   type?: 'item'
@@ -111,10 +112,12 @@ function Menu({
   const menuId = useId()
   const triggerId = useId()
 
-  const { refs, floatingStyles, context } = useFloating({
+  const { refs, floatingStyles, context, middlewareData, isPositioned } = useFloating({
     open,
     onOpenChange: setOpen,
     placement,
+    // top/left: the enter animation's transform would replace a translate
+    transform: false,
     whileElementsMounted: autoUpdate,
     middleware: [
       offset(6),
@@ -126,6 +129,7 @@ function Menu({
           elements.floating.style.maxHeight = `${Math.max(160, availableHeight)}px`
         },
       }),
+      anchorOrigin(),
     ],
   })
 
@@ -259,10 +263,11 @@ function Menu({
     <FloatingFocusManager context={context} modal={false} initialFocus={-1} returnFocus>
       <div
         ref={refs.setFloating}
-        style={floatingStyles}
+        style={floatingPanelStyle(floatingStyles, middlewareData, isPositioned)}
         className={cn(
           'z-50 flex min-w-44 flex-col overflow-y-auto rounded-lake-control border border-lake-line bg-lake-surface-raised p-1',
-          'text-lake-fg shadow-lake-overlay outline-none animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none',
+          'text-lake-fg shadow-lake-overlay outline-none motion-reduce:animate-none',
+          isPositioned && 'animate-in fade-in-0 zoom-in-95',
           className,
         )}
         {...getFloatingProps()}

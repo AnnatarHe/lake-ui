@@ -21,6 +21,7 @@ import { cloneElement, isValidElement, useCallback, useRef, useState } from 'rea
 import type { HTMLProps, ReactElement, ReactNode, Ref } from 'react'
 import usePortalHost from '@/hooks/usePortalHost'
 import { cn } from '@/utils/cn'
+import { anchorOrigin, arrowProps, floatingPanelStyle } from '@/utils/floating'
 
 export interface PopoverApi {
   close: () => void
@@ -69,16 +70,19 @@ function Popover({
   const arrowRef = useRef<SVGSVGElement>(null)
   const focusRef = useRef<HTMLElement | null>(null)
 
-  const { refs, floatingStyles, context } = useFloating({
+  const { refs, floatingStyles, context, middlewareData, isPositioned } = useFloating({
     open,
     onOpenChange: setOpen,
     placement,
+    // top/left: the enter animation's transform would replace a translate
+    transform: false,
     whileElementsMounted: autoUpdate,
     middleware: [
       offset(arrow ? 10 : 6),
       flip({ padding: 8 }),
       shift({ padding: 8 }),
       arrow ? arrowMiddleware({ element: arrowRef, padding: 8 }) : undefined,
+      anchorOrigin(),
     ],
   })
   const click = useClick(context)
@@ -104,22 +108,18 @@ function Popover({
     <FloatingFocusManager context={context} modal={modal} initialFocus={initialFocus ? focusRef : 0} returnFocus>
       <div
         ref={setPanel}
-        style={floatingStyles}
+        style={floatingPanelStyle(floatingStyles, middlewareData, isPositioned)}
         aria-label={label}
         className={cn(
           'z-50 max-w-[calc(100vw-1rem)] rounded-lake-panel border border-lake-line bg-lake-surface-raised p-4 text-sm text-lake-fg',
-          'shadow-lake-overlay outline-none animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none',
+          'shadow-lake-overlay outline-none motion-reduce:animate-none',
+          isPositioned && 'animate-in fade-in-0 zoom-in-95',
           className,
         )}
         {...getFloatingProps()}
       >
         {arrow && (
-          <FloatingArrow
-            ref={arrowRef}
-            context={context}
-            strokeWidth={1}
-            className='fill-lake-surface-raised [&>path:first-of-type]:stroke-lake-line'
-          />
+          <FloatingArrow ref={arrowRef} context={context} {...arrowProps('surface-raised')} />
         )}
         {typeof children === 'function' ? children({ close }) : children}
       </div>
